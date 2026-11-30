@@ -1,0 +1,191 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAQHISAAB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#172923;font:16px system-ui}header{background:#064d40;color:white;padding:24px}header b{font-size:28px}.wrap{max-width:1050px;margin:auto;padding:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:white;border:1px solid #dce8e2;border-radius:16px;padding:20px}h2{margin-top:0}label{display:block;font-weight:600;margin:12px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #cbd9d2;border-radius:9px;font:inherit}textarea{min-height:105px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{background:#08705c;color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;margin:8px 5px 0 0}.alt{background:#e7f2ed;color:#075744}.muted{color:#687970;font-size:13px}.out{background:#f4f9f6;padding:12px;border-radius:9px;white-space:pre-wrap;margin-top:12px}.warn{background:#fff6df;padding:12px;border-radius:9px;margin-bottom:16px}.record{border-top:1px solid #e1eae5;padding:12px 0}@media(max-width:760px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
+</style></head><body><header><div class="wrap"><b>HAQHISAAB</b><div id="tagline">Your Ration. Your Rights. Your Voice.</div></div></header>
+<main class="wrap"><div class="warn"><b id="notice">Prototype notice: This app records what a beneficiary reports and prepares a summary. It is not connected to government PDS systems and does not submit complaints automatically.</b></div>
+<div class="grid"><section class="card"><h2 id="hTell">Tell us what happened</h2><p class="muted" id="intro">Tap the microphone and speak naturally. Saaras v4 displays live transcription in your selected language and automatically analyses your statement when you pause. You can also type.</p>
+<label id="lLanguage">Language</label><select id="lang"><option value="te-IN" selected>తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select>
+<button id="mic">🎙 Start listening</button><button class="alt" id="stop" disabled>Stop listening</button><span class="muted" id="status">Microphone idle</span>
+<label id="lDescription">Your description</label><textarea id="desc" placeholder="I was entitled to 25 kg but received only 20 kg..."></textarea>
+<button id="analyze">Understand my issue</button><div id="analysis" class="out">Analysis appears here.</div><div id="conversation" class="out" style="display:none"><b id="conversationTitle">Follow-up question</b><p id="nextQuestion"></p><textarea id="conversationAnswer" placeholder="Speak or type your answer"></textarea><button class="alt" id="answerMic" type="button">🎙 Speak answer</button><button class="alt" id="answerMicStop" type="button" disabled>Stop speaking</button><span class="muted" id="answerMicStatus" aria-live="polite"></span><button id="sendAnswer">Send answer</button><button class="alt" id="finishConversation">Finish and review</button><div id="conversationStatus" class="muted"></div></div></section>
+<section class="card"><h2 id="hReview">Review and save incident</h2><div class="row"><div><label id="lState">State</label><input id="state" placeholder="e.g. Telangana"></div><div><label id="lDistrict">District</label><input id="district"></div></div>
+<div class="row"><div><label id="lEnt">Entitlement (kg)</label><input id="ent" type="number" min="0" step=".1"></div><div><label id="lGot">Actually received (kg)</label><input id="got" type="number" min="0" step=".1"></div></div>
+<div class="row"><div><label id="lPaid">Amount paid (₹)</label><input id="paid" type="number" min="0" step=".01"></div><div><label id="lDate">Visit date</label><input id="date" type="date"></div></div>
+<label id="lIssue">Issue category</label><select id="issue"><option value="quantity_discrepancy">Quantity discrepancy</option><option value="ration_not_received_or_stock">Ration not received / stock</option><option value="authentication_failure">Biometric / authentication</option><option value="technology_or_connectivity">ePoS / network issue</option><option value="payment_or_overcharging">Payment / overcharging</option><option value="ration_card_or_eligibility">Ration card / eligibility</option><option value="other">Other</option></select>
+<label id="lEvidence">Evidence note</label><input id="evidence" placeholder="Receipt, SMS, or no evidence available">
+<label id="lIncidentDesc">Incident description</label><textarea id="desc2" placeholder="Copy or refine your description"></textarea>
+<label><input id="confirm" type="checkbox" style="width:auto"> <span id="confirmText">I reviewed and confirm these are my reported details.</span></label><button id="save">Save record</button><div id="saved" class="out">Saved record details appear here.</div></section>
+<section class="card"><h2 id="hRecords">My records</h2><button class="alt" id="refresh">Refresh</button><div id="records" class="muted">No records loaded.</div></section>
+<section class="card"><h2 id="hHow">How it works</h2><div id="howText"><p>Listen: Speak in a supported language.</p><p>Understand: Classify the issue and identify details to confirm.</p><p>Record: Save the beneficiary's reviewed account.</p><p>Prepare: Generate a grievance summary to verify and submit manually.</p><p class="muted">Never enter Aadhaar numbers, OTPs, bank details or unnecessary sensitive data.</p></div></section></div></main>
+<script>
+const $=x=>document.getElementById(x);
+const T={
+'te-IN':{tag:'te',tagline:'మీ రేషన్. మీ హక్కులు. మీ స్వరం.',notice:'గమనిక: ఈ యాప్ లబ్ధిదారు తెలిపిన వివరాలను నమోదు చేసి సారాంశాన్ని సిద్ధం చేస్తుంది. ఇది ప్రభుత్వ PDS వ్యవస్థలకు అనుసంధానించబడలేదు; ఫిర్యాదులను స్వయంచాలకంగా సమర్పించదు.',tell:'ఏం జరిగిందో చెప్పండి',intro:'మైక్రోఫోన్‌ను నొక్కి సహజంగా మాట్లాడండి. Saaras v4 మీరు మాట్లాడుతున్నప్పుడే ఎంచుకున్న భాషలో వచనాన్ని చూపిస్తుంది. మీరు ఆగినప్పుడు వివరాలను స్వయంచాలకంగా విశ్లేషిస్తుంది.',language:'భాష',start:'🎙 వినడం ప్రారంభించండి',stop:'వినడం ఆపండి',idle:'మైక్రోఫోన్ సిద్ధంగా ఉంది',desc:'మీ వివరణ',descph:'నాకు 25 కిలోల బియ్యం రావాలి. కానీ 20 కిలోలు మాత్రమే ఇచ్చారు...',understand:'నా సమస్యను అర్థం చేసుకోండి',analysis:'విశ్లేషణ ఇక్కడ కనిపిస్తుంది.',review:'ఘటనను పరిశీలించి భద్రపరచండి',state:'రాష్ట్రం',district:'జిల్లా',ent:'అర్హత పరిమాణం (కిలోలు)',got:'వాస్తవంగా అందిన పరిమాణం (కిలోలు)',paid:'చెల్లించిన మొత్తం (₹)',date:'సందర్శించిన తేదీ',issue:'సమస్య వర్గం',evidence:'ఆధార గమనిక',evidenceph:'రసీదు, SMS లేదా ఆధారం అందుబాటులో లేదు',incident:'ఘటన వివరణ',desc2ph:'మీ వివరణను ఇక్కడ చూడండి లేదా సవరించండి',confirm:'ఈ వివరాలను పరిశీలించాను; ఇవి నేను తెలిపిన వివరాలే.',save:'రికార్డును భద్రపరచండి',saved:'భద్రపరచిన వివరాలు ఇక్కడ కనిపిస్తాయి.',records:'నా రికార్డులు',refresh:'మళ్లీ లోడ్ చేయండి',how:'ఇది ఎలా పనిచేస్తుంది',privacy:'ఆధార్ నంబర్లు, OTPలు లేదా బ్యాంకు వివరాలను నమోదు చేయవద్దు.',cats:['పరిమాణంలో తేడా','రేషన్ అందలేదు / నిల్వ లేదు','బయోమెట్రిక్ / ధృవీకరణ సమస్య','ePoS / నెట్‌వర్క్ సమస్య','చెల్లింపు / అధిక వసూలు','రేషన్ కార్డు / అర్హత','ఇతర'],names:['పరిమాణంలో తేడా','రేషన్ అందలేదు / నిల్వ లేదు','బయోమెట్రిక్ ధృవీకరణ సమస్య','ePoS / నెట్‌వర్క్ సమస్య','చెల్లింపు / అధిక వసూలు','రేషన్ కార్డు / అర్హత సమస్య','ఇతర సమస్య'],analyzing:'మీ వివరాలను అర్థం చేసుకుంటోంది…',suggested:'సూచించిన సమస్య',numbers:'గుర్తించిన సంఖ్యలు (ధృవీకరించలేదు)',follow:'తదుపరి ప్రశ్నలు',done:'మాటలు గుర్తించబడ్డాయి, విశ్లేషించబడ్డాయి. భద్రపరచే ముందు వివరాలను పరిశీలించండి.',reviewConfirm:'భద్రపరచే ముందు వివరాలను పరిశీలించి నిర్ధారించండి.',need:'ముందుగా మాట్లాడండి లేదా వివరణ నమోదు చేయండి.',saveok:'లబ్ధిదారు తెలిపిన ఘటన నమోదు చేయబడింది. ప్రభుత్వానికి ఫిర్యాదు సమర్పించబడలేదు.',savefail:'భద్రపరచడం సాధ్యం కాలేదు: ',categories:'వినండి: మైక్రోఫోన్ ద్వారా మాట్లాడండి.\nఅర్థం చేసుకోండి: సమస్యను వర్గీకరించి వివరాలను గుర్తించండి.\nనమోదు చేయండి: పరిశీలించిన వివరాలను భద్రపరచండి.\nసిద్ధం చేయండి: అధికారికంగా సమర్పించడానికి ఫిర్యాదు సారాంశాన్ని సిద్ధం చేయండి.\n',issuePrefix:'సూచించిన సమస్య: ',followLabel:'తదుపరి ప్రశ్నలు'},
+'te-INx':{},
+'hi-IN':{tag:'hi',tagline:'आपका राशन। आपके अधिकार। आपकी आवाज़।',notice:'ध्यान दें: यह ऐप लाभार्थी द्वारा बताई गई जानकारी दर्ज करके सारांश तैयार करता है। यह सरकारी PDS प्रणालियों से जुड़ा नहीं है और शिकायतें अपने-आप जमा नहीं करता।',tell:'बताइए क्या हुआ',intro:'माइक्रोफ़ोन दबाकर सामान्य रूप से बोलें। Saaras v4 आपके बोलते समय चुनी हुई भाषा में शब्द दिखाएगा और रुकने पर आपकी बात का विश्लेषण करेगा।',language:'भाषा',start:'🎙 सुनना शुरू करें',stop:'सुनना बंद करें',idle:'माइक्रोफ़ोन तैयार है',desc:'आपका विवरण',descph:'मुझे 25 किलो चावल मिलना चाहिए था, लेकिन केवल 20 किलो मिला...',understand:'मेरी समस्या समझें',analysis:'विश्लेषण यहाँ दिखाई देगा।',review:'घटना की जाँच करें और सहेजें',state:'राज्य',district:'ज़िला',ent:'पात्र मात्रा (किलो)',got:'वास्तव में मिली मात्रा (किलो)',paid:'भुगतान की गई राशि (₹)',date:'मुलाक़ात की तारीख',issue:'समस्या की श्रेणी',evidence:'साक्ष्य टिप्पणी',evidenceph:'रसीद, SMS या कोई साक्ष्य उपलब्ध नहीं',incident:'घटना का विवरण',desc2ph:'अपना विवरण यहाँ देखें या संपादित करें',confirm:'मैंने जाँच लिया है; ये मेरे द्वारा बताए गए विवरण हैं।',save:'रिकॉर्ड सहेजें',saved:'सहेजे गए रिकॉर्ड का विवरण यहाँ दिखेगा।',records:'मेरे रिकॉर्ड',refresh:'रीफ़्रेश करें',how:'यह कैसे काम करता है',privacy:'आधार नंबर, OTP या बैंक विवरण दर्ज न करें।',cats:['मात्रा में अंतर','राशन नहीं मिला / स्टॉक नहीं','बायोमेट्रिक / प्रमाणीकरण समस्या','ePoS / नेटवर्क समस्या','भुगतान / अधिक वसूली','राशन कार्ड / पात्रता','अन्य'],names:['मात्रा में अंतर','राशन नहीं मिला / स्टॉक नहीं','बायोमेट्रिक प्रमाणीकरण समस्या','ePoS / नेटवर्क समस्या','भुगतान / अधिक वसूली','राशन कार्ड / पात्रता समस्या','अन्य समस्या'],analyzing:'आपकी बात समझी जा रही है…',suggested:'सुझाई गई समस्या',numbers:'पहचानी गई संख्याएँ (असत्यापित)',follow:'अगले प्रश्न',done:'बात पहचान ली गई और विश्लेषण पूरा हुआ। सहेजने से पहले विवरण जाँचें।',reviewConfirm:'सहेजने से पहले विवरण की पुष्टि करें।',need:'पहले बोलें या विवरण लिखें।',saveok:'लाभार्थी द्वारा बताई गई घटना सहेजी गई। सरकारी शिकायत जमा नहीं हुई।',savefail:'सहेज नहीं सके: ',categories:'सुनें: माइक्रोफ़ोन में बोलें।\nसमझें: समस्या की श्रेणी पहचानें।\nदर्ज करें: जाँची गई जानकारी सहेजें।\nतैयार करें: शिकायत का सारांश बनाएँ।\n',issuePrefix:'सुझाई गई समस्या: ',followLabel:'अगले प्रश्न'},
+'en-IN':{tag:'en',tagline:'Your Ration. Your Rights. Your Voice.',notice:'Prototype notice: This app records what a beneficiary reports and prepares a summary. It is not connected to government PDS systems and does not submit complaints automatically.',tell:'Tell us what happened',intro:'Tap the microphone and speak naturally. Saaras v4 displays live transcription in your selected language and analyses your statement when you pause.',language:'Language',start:'🎙 Start listening',stop:'Stop listening',idle:'Microphone ready',desc:'Your description',descph:'I was entitled to 25 kg but received only 20 kg...',understand:'Understand my issue',analysis:'Analysis appears here.',review:'Review and save incident',state:'State',district:'District',ent:'Entitlement (kg)',got:'Actually received (kg)',paid:'Amount paid (₹)',date:'Visit date',issue:'Issue category',evidence:'Evidence note',evidenceph:'Receipt, SMS, or no evidence available',incident:'Incident description',desc2ph:'Review or edit your description here',confirm:'I reviewed and confirm these are my reported details.',save:'Save record',saved:'Saved record details appear here.',records:'My records',refresh:'Refresh',how:'How it works',privacy:'Never enter Aadhaar numbers, OTPs or bank details.',cats:['Quantity discrepancy','Ration not received / stock','Biometric / authentication','ePoS / network issue','Payment / overcharging','Ration card / eligibility','Other'],names:['Quantity discrepancy','Ration not received / stock','Biometric authentication failure','ePoS / network issue','Payment / overcharging','Ration card / eligibility issue','Other issue'],analyzing:'Understanding your statement…',suggested:'Suggested issue',numbers:'Numbers found (unverified)',follow:'Follow-up questions',done:'Speech recognised and analysed. Review details before saving.',reviewConfirm:'Review and confirm the details before saving.',need:'Speak or enter a description first.',saveok:'Beneficiary-reported incident saved. No government complaint was submitted.',savefail:'Could not save: ',categories:'Listen: Speak into the microphone.\nUnderstand: Classify the issue.\nRecord: Save reviewed details.\nPrepare: Generate a grievance summary for manual submission.\n',issuePrefix:'Suggested issue: ',followLabel:'Follow-up questions'}
+};
+function applyLanguage(){const L=T[$('lang').value]||T['en-IN'];document.documentElement.lang=L.tag;const put=(id,v)=>{if($(id))$(id).textContent=v};
+[['tagline','tagline'],['notice','notice'],['hTell','tell'],['intro','intro'],['lLanguage','language'],['mic','start'],['stop','stop'],['status','idle'],['lDescription','desc'],['analyze','understand'],['analysis','analysis'],['hReview','review'],['lState','state'],['lDistrict','district'],['lEnt','ent'],['lGot','got'],['lPaid','paid'],['lDate','date'],['lIssue','issue'],['lEvidence','evidence'],['lIncidentDesc','incident'],['confirmText','confirm'],['save','save'],['saved','saved'],['hRecords','records'],['refresh','refresh'],['hHow','how']].forEach(([id,k])=>put(id,L[k]));
+$('desc').placeholder=L.descph;$('desc2').placeholder=L.desc2ph;$('evidence').placeholder=L.evidenceph;[...$('issue').options].forEach((o,i)=>{if(L.cats[i])o.textContent=L.cats[i];});$('howText').textContent=L.categories+L.privacy; if($('conversationTitle'))$('conversationTitle').textContent=({'te-IN':'తదుపరి ప్రశ్న','hi-IN':'अगला सवाल','en-IN':'Follow-up question'}[$('lang').value]); if($('conversationAnswer'))$('conversationAnswer').placeholder=({'te-IN':'మీ సమాధానం చెప్పండి లేదా టైప్ చేయండి','hi-IN':'अपना जवाब बोलें या लिखें','en-IN':'Speak or type your answer'}[$('lang').value]); if($('sendAnswer'))$('sendAnswer').textContent=({'te-IN':'సమాధానం పంపండి','hi-IN':'जवाब भेजें','en-IN':'Send answer'}[$('lang').value]); if($('finishConversation'))$('finishConversation').textContent=({'te-IN':'పూర్తి చేసి సమీక్షించండి','hi-IN':'पूरा करें और समीक्षा करें','en-IN':'Finish and review'}[$('lang').value]); if($('answerMic'))$('answerMic').textContent=({'te-IN':'🎙 సమాధానం మాట్లాడండి','hi-IN':'🎙 जवाब बोलें','en-IN':'🎙 Speak answer'}[$('lang').value]); if($('answerMicStop'))$('answerMicStop').textContent=({'te-IN':'మాట్లాడటం ఆపండి','hi-IN':'बोलना बंद करें','en-IN':'Stop speaking'}[$('lang').value]); if($('answerMic'))$('answerMic').textContent=({'te-IN':'🎙 సమాధానం మాట్లాడండి','hi-IN':'🎙 जवाब बोलें','en-IN':'🎙 Speak answer'}[$('lang').value]); if($('answerMicStop'))$('answerMicStop').textContent=({'te-IN':'మాట్లాడటం ఆపండి','hi-IN':'बोलना बंद करें','en-IN':'Stop speaking'}[$('lang').value]);
+}
+$('lang').addEventListener('change',()=>{if(voiceSocket&&voiceSocket.readyState===WebSocket.OPEN){setStatus('Stop listening before changing language.');return;}applyLanguage();});
+
+let voiceSocket=null,audioContext=null,processor=null,mediaStream=null,sourceNode=null,issue="other",transcriptFinal="",analysisTimer=null,hasCompletedUtterance=false; let guidedQuestions=[],guidedIndex=0,guidedOriginal="",guidedAnswers=[],conversationHistory=[];
+const langCode=()=>({"te-IN":"te-IN","hi-IN":"hi-IN","en-IN":"en-IN"}[$("lang").value]||"auto");
+function setStatus(s){$("status").textContent=s}
+function pcm16(f){const o=new Int16Array(f.length);for(let i=0;i<f.length;i++){const s=Math.max(-1,Math.min(1,f[i]));o[i]=s<0?s*32768:s*32767;}return o;}
+function resample(f,rate){if(rate===16000)return f;const ratio=rate/16000,n=Math.floor(f.length/ratio),o=new Float32Array(n);for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.min(Math.floor((i+1)*ratio),f.length);let sum=0,c=0;for(let j=a;j<b;j++){sum+=f[j];c++;}o[i]=c?sum/c:0;}return o;}
+function scheduleAnalysis(){clearTimeout(analysisTimer);analysisTimer=setTimeout(()=>{const t=$("desc").value.trim();if(t.length>=3)runGuidedAnalysis(t);},1100);}
+async function analyzeText(text){ return runGuidedAnalysis(text); }
+async function runGuidedAnalysis(text){
+ const L=T[$('lang').value]||T['en-IN'];guidedOriginal=text;guidedAnswers=[];guidedIndex=0;
+ conversationHistory=[{role:"user",content:text}];$('desc2').value=text;$('analysis').textContent=L.analyzing;
+ $('conversation').style.display='block';$('nextQuestion').textContent=({"te-IN":"మీ సమస్యను అర్థం చేసుకుంటున్నాను…","hi-IN":"आपकी समस्या समझ रहा हूँ…","en-IN":"Understanding your concern…"}[$('lang').value]);
+ $('conversationAnswer').style.display='block';$('sendAnswer').style.display='inline-block';
+ try{await requestConversationModel();}
+ catch(e){$('analysis').textContent="AI response unavailable: "+e.message;$('nextQuestion').textContent="Please retry or type your answer.";}
+}
+async function requestConversationModel(){
+ const r=await fetch('/api/conversation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:langCode(),messages:conversationHistory})});
+ const d=await r.json();if(!r.ok)throw Error(d.detail||"Conversation request failed");
+ const L=T[$('lang').value]||T['en-IN'];issue=d.issue_type||"other";$('issue').value=issue;
+ const fields=d.extracted_fields||{};
+ if(fields.entitlement_kg!==null&&fields.entitlement_kg!==undefined)$('ent').value=fields.entitlement_kg;
+ if(fields.received_kg!==null&&fields.received_kg!==undefined)$('got').value=fields.received_kg;
+ if(fields.paid_amount!==null&&fields.paid_amount!==undefined)$('paid').value=fields.paid_amount;
+ if(fields.visit_date)$('date').value=fields.visit_date;
+ if(fields.evidence_note)$('evidence').value=fields.evidence_note;
+ let result=d.response||"";
+ if(fields.shortage_kg!==undefined)result+=({"te-IN":`\n\nమీరు తెలిపిన వివరాల ప్రకారం తేడా: ${fields.shortage_kg} కిలోలు. ఇది అధికారికంగా ధృవీకరించబడలేదు.`,"hi-IN":`\n\nआपके बताए अनुसार अंतर: ${fields.shortage_kg} किलो। इसकी आधिकारिक पुष्टि नहीं हुई है।`,"en-IN":`\n\nReported difference: ${fields.shortage_kg} kg. This has not been officially verified.`}[$('lang').value]);
+ $('analysis').textContent=result;
+ const q=(d.next_question||"").trim();
+ $('nextQuestion').textContent=q||({"te-IN":"ప్రాథమిక వివరాలు సేకరించబడ్డాయి. మరిన్ని వివరాలు ఉంటే మాట్లాడండి లేదా సమీక్షించండి.","hi-IN":"प्रारंभिक जानकारी मिल गई है। और जानकारी हो तो बताएं या समीक्षा करें।","en-IN":"Initial details collected. Add more information or review the incident."}[$('lang').value]);
+ $('conversationAnswer').value='';$('conversationAnswer').style.display=q?'block':'none';$('sendAnswer').style.display=q?'inline-block':'none';
+ $('answerMic').style.display=q?'inline-block':'none';$('answerMicStop').style.display=q?'inline-block':'none';
+ $('conversationStatus').textContent=d.ready_for_review?"Ready for review":"";
+ $('desc2').value=[guidedOriginal,...guidedAnswers].join("\n");setStatus(L.done);
+}
+
+
+// Dedicated follow-up Saaras session. It writes ONLY to #conversationAnswer,
+// never to the main complaint textarea or the incident summary.
+let followSocket=null, followContext=null, followProcessor=null, followStream=null, followSource=null, followFinal="";
+function followStatus(te,hi,en){$("answerMicStatus").textContent=({"te-IN":te,"hi-IN":hi,"en-IN":en}[$("lang").value]||en);}
+function cleanupFollowMic(){
+ try{followProcessor?.disconnect();followSource?.disconnect();}catch(e){}
+ followProcessor=null;followSource=null;
+ if(followContext){followContext.close().catch(()=>{});followContext=null;}
+ if(followStream){followStream.getTracks().forEach(t=>t.stop());followStream=null;}
+ $("answerMic").disabled=false;$("answerMicStop").disabled=true;
+}
+$("answerMic").addEventListener("click",async()=>{
+ if(followSocket && followSocket.readyState===WebSocket.OPEN){
+   followStatus("మైక్రోఫోన్ ఇప్పటికే వింటోంది.","माइक्रोफ़ोन पहले से सुन रहा है।","Microphone is already listening.");return;
+ }
+ // Avoid two microphones writing to different fields at the same time.
+ if(voiceSocket && voiceSocket.readyState===WebSocket.OPEN) $("stop").click();
+ if(!navigator.mediaDevices?.getUserMedia || !window.WebSocket){
+   followStatus("ఈ బ్రౌజర్‌లో మైక్రోఫోన్ అందుబాటులో లేదు.","इस ब्राउज़र में माइक्रोफ़ोन उपलब्ध नहीं है।","Microphone is unavailable in this browser.");return;
+ }
+ try{
+   $("answerMic").disabled=true;followStatus("మైక్రోఫోన్ అనుమతి కోసం వేచి ఉంది…","माइक्रोफ़ोन अनुमति की प्रतीक्षा…","Waiting for microphone permission…");
+   followFinal="";$("conversationAnswer").value="";
+   followStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   const scheme=location.protocol==="https:"?"wss":"ws";
+   followSocket=new WebSocket(`${scheme}://${location.host}/ws/voice?language=${encodeURIComponent(langCode())}`);
+   followSocket.onopen=async()=>{
+     followContext=new (window.AudioContext||window.webkitAudioContext)();await followContext.resume();
+     followSource=followContext.createMediaStreamSource(followStream);
+     followProcessor=followContext.createScriptProcessor(4096,1,1);
+     followProcessor.onaudioprocess=e=>{
+       if(!followSocket || followSocket.readyState!==WebSocket.OPEN)return;
+       const samples=resample(e.inputBuffer.getChannelData(0),followContext.sampleRate);
+       const pcm=pcm16(samples),bytes=new Uint8Array(pcm.buffer);let binary="";
+       for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+       followSocket.send(JSON.stringify({event:"audio_input",audio:btoa(binary)}));
+     };
+     followSource.connect(followProcessor);followProcessor.connect(followContext.destination);
+     $("answerMic").disabled=true;$("answerMicStop").disabled=false;
+     followStatus("వింటోంది… సమాధానం ఇక్కడే కనిపిస్తుంది.","सुन रहा है… जवाब यहीं दिखाई देगा।","Listening… your answer will appear here.");
+   };
+   followSocket.onmessage=ev=>{
+     let d;try{d=JSON.parse(ev.data)}catch(e){return;}
+     if(d.event==="ready")followStatus("మాట్లాడండి…","बोलिए…","You can speak now…");
+     else if(d.event==="transcript.partial"){
+       const part=d.transcript||d.text||"";
+       $("conversationAnswer").value=(followFinal+(followFinal?" ":"")+part).trim();
+     }else if(d.event==="transcript.final"){
+       const piece=d.transcript||d.text||"";
+       if(piece){followFinal=(followFinal+" "+piece).trim();$("conversationAnswer").value=followFinal;}
+     }else if(d.event==="error"){
+       followStatus("Sarvam లోపం: "+(d.message||"మళ్లీ ప్రయత్నించండి"),"Sarvam त्रुटि: "+(d.message||"फिर कोशिश करें"),"Sarvam error: "+(d.message||"Please retry."));
+     }
+   };
+   followSocket.onerror=()=>followStatus("వాయిస్ కనెక్షన్ విఫలమైంది. టైప్ చేయవచ్చు.","वॉइस कनेक्शन विफल। आप टाइप कर सकते हैं।","Voice connection failed. You can type instead.");
+   followSocket.onclose=()=>cleanupFollowMic();
+ }catch(e){
+   cleanupFollowMic();
+   followStatus("మైక్రోఫోన్ లోపం: "+e.message,"माइक्रोफ़ोन त्रुटि: "+e.message,"Microphone error: "+e.message);
+ }
+});
+$("answerMicStop").addEventListener("click",()=>{
+ const s=followSocket;
+ if(s && s.readyState===WebSocket.OPEN)s.send(JSON.stringify({event:"end"}));
+ cleanupFollowMic();
+ if(s)setTimeout(()=>{try{s.close()}catch(e){}},900);
+ followStatus("మాట్లాడిన సమాధానం సిద్ధంగా ఉంది. పంపండి.","बोला गया जवाब तैयार है। भेजें।","Spoken answer is ready. Review it, then send.");
+});
+
+$('sendAnswer').onclick=async()=>{
+ const a=$('conversationAnswer').value.trim();if(!a)return;
+ guidedAnswers.push(a);conversationHistory.push({role:"assistant",content:$('analysis').textContent+"\n"+$('nextQuestion').textContent});
+ conversationHistory.push({role:"user",content:a});
+ $('conversationAnswer').value='';$('nextQuestion').textContent=({"te-IN":"మీ సమాధానాన్ని పరిశీలిస్తున్నాను…","hi-IN":"आपका जवाब समझ रहा हूँ…","en-IN":"Considering your answer…"}[$('lang').value]);
+ $('sendAnswer').disabled=true;
+ try{await requestConversationModel();}catch(e){$('conversationStatus').textContent="AI response unavailable: "+e.message;}
+ finally{$('sendAnswer').disabled=false;}
+};
+
+$('finishConversation').onclick=()=>{$('desc2').value=[guidedOriginal,...guidedAnswers].join('\n');$('conversationStatus').textContent=({'te-IN':'వివరాలు సమీక్షకు సిద్ధంగా ఉన్నాయి.','hi-IN':'जानकारी समीक्षा के लिए तैयार है।','en-IN':'Details are ready for review.'}[$('lang').value]);};
+
+function cleanup(){try{processor?.disconnect();sourceNode?.disconnect();}catch{}processor=null;sourceNode=null;if(audioContext){audioContext.close().catch(()=>{});audioContext=null;}mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;}
+$("mic").onclick=async()=>{
+ if(!navigator.mediaDevices?.getUserMedia||!window.WebSocket){setStatus((T[$("lang").value]||T["en-IN"]).liveError);return;}
+ try{
+  mediaStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const scheme=location.protocol==="https:"?"wss":"ws";voiceSocket=new WebSocket(`${scheme}://${location.host}/ws/voice?language=${encodeURIComponent(langCode())}`);
+  voiceSocket.onopen=async()=>{
+   audioContext=new (window.AudioContext||window.webkitAudioContext)();await audioContext.resume();sourceNode=audioContext.createMediaStreamSource(mediaStream);processor=audioContext.createScriptProcessor(4096,1,1);
+   processor.onaudioprocess=e=>{if(voiceSocket?.readyState!==WebSocket.OPEN)return;const samples=resample(e.inputBuffer.getChannelData(0),audioContext.sampleRate),pcm=pcm16(samples),bytes=new Uint8Array(pcm.buffer);let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);voiceSocket.send(JSON.stringify({event:"audio_input",audio:btoa(binary)}));};
+   sourceNode.connect(processor);processor.connect(audioContext.destination);$("mic").disabled=true;$("stop").disabled=false;setStatus((T[$("lang").value]||T["en-IN"]).analyzing);
+  };
+  voiceSocket.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch{return;}
+   if(d.event==="ready")setStatus((T[$("lang").value]||T["en-IN"]).start);
+   else if(d.event==="transcript.partial"){const partial=d.transcript||d.text||"";$("desc").value=transcriptFinal+(transcriptFinal?" ":"")+partial;setStatus("Listening… live transcript updating");}
+   else if(d.event==="transcript.final"){const finalText=d.transcript||d.text||"";if(finalText){transcriptFinal=(transcriptFinal+" "+finalText).trim();$("desc").value=transcriptFinal;hasCompletedUtterance=true;setStatus((T[$("lang").value]||T["en-IN"]).analyzing);scheduleAnalysis();}}
+   else if(d.event==="vad.speech_start"){
+     if(hasCompletedUtterance){
+       // A new speech turn starts after the previous utterance was finalised.
+       // Start a clean transcript instead of carrying old words into the new question.
+       clearTimeout(analysisTimer);transcriptFinal="";hasCompletedUtterance=false;
+       $("desc").value="";$("desc2").value="";
+       $("analysis").textContent="";
+     }
+     setStatus("Speech detected…");
+   }
+   else if(d.event==="vad.speech_end")setStatus((T[$("lang").value]||T["en-IN"]).analyzing);
+   else if(d.event==="error")setStatus("Sarvam error: "+(d.message||"Please try again."));
+  };
+  voiceSocket.onerror=()=>setStatus((T[$("lang").value]||T["en-IN"]).done);
+  voiceSocket.onclose=()=>{cleanup();$("mic").disabled=false;$("stop").disabled=true;};
+ }catch(e){cleanup();setStatus("Microphone error: "+e.message);}
+};
+$("stop").onclick=()=>{if(voiceSocket?.readyState===WebSocket.OPEN)voiceSocket.send(JSON.stringify({event:"end"}));cleanup();if(voiceSocket)setTimeout(()=>{try{voiceSocket.close()}catch{}},700);$("mic").disabled=false;$("stop").disabled=true;setStatus((T[$("lang").value]||T["en-IN"]).done);};
+$("analyze").onclick=()=>{const t=$("desc").value.trim();if(t.length<2)return alert((T[$("lang").value]||T["en-IN"]).need);analyzeText(t);};
+$("save").onclick=async()=>{if(!$("confirm").checked)return alert((T[$("lang").value]||T["en-IN"]).reviewConfirm);const body={language:langCode(),state:$("state").value||null,district:$("district").value||null,issue_type:$("issue").value,entitlement_kg:$("ent").value===""?null:+$("ent").value,received_kg:$("got").value===""?null:+$("got").value,paid_amount:$("paid").value===""?null:+$("paid").value,visit_date:$("date").value||null,description:$("desc2").value.trim()||$("desc").value.trim(),evidence_note:$("evidence").value||null,confirmed:true};if(body.description.length<5)return alert((T[$("lang").value]||T["en-IN"]).need);$("saved").textContent=(T[$("lang").value]||T["en-IN"]).analyzing;try{const r=await fetch("/api/incidents",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.detail);$("saved").textContent=(T[$("lang").value]||T["en-IN"]).saveok+"\nRecord ID: "+d.id;refresh();}catch(e){$("saved").textContent=(T[$("lang").value]||T["en-IN"]).savefail+e.message;}};
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function refresh(){try{const r=await fetch("/api/incidents"),a=await r.json();$("records").innerHTML=a.length?a.map(x=>`<div class="record"><b>${esc(x.issue_type)}</b><div class="muted">${esc(x.created_at)} · ${esc(x.state||"State not given")}</div><button class="alt" onclick="openSummary('${x.id}')">Open grievance summary</button></div>`).join(""):(T[$("lang").value]||T["en-IN"]).records;}catch(e){$("records").textContent="Unable to load.";}}
+window.openSummary=async id=>{const r=await fetch("/api/grievance/"+id),d=await r.json(),w=window.open("","_blank");w.document.write("<pre style='white-space:pre-wrap;font:15px system-ui;padding:24px'>"+esc(d.text)+"</pre>");};
+applyLanguage();$("refresh").onclick=refresh;refresh();
+</script></body></html>
