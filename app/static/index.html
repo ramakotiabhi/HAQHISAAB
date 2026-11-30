@@ -1,7 +1,30 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAQHISAAB</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#172923;font:16px system-ui}header{background:#064d40;color:white;padding:24px}header b{font-size:28px}.wrap{max-width:1050px;margin:auto;padding:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:white;border:1px solid #dce8e2;border-radius:16px;padding:20px}h2{margin-top:0}label{display:block;font-weight:600;margin:12px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #cbd9d2;border-radius:9px;font:inherit}textarea{min-height:105px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{background:#08705c;color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;margin:8px 5px 0 0}.alt{background:#e7f2ed;color:#075744}.muted{color:#687970;font-size:13px}.out{background:#f4f9f6;padding:12px;border-radius:9px;white-space:pre-wrap;margin-top:12px}.warn{background:#fff6df;padding:12px;border-radius:9px;margin-bottom:16px}.record{border-top:1px solid #e1eae5;padding:12px 0}@media(max-width:760px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
-</style></head><body><header><div class="wrap"><b>HAQHISAAB</b><div id="tagline">Your Ration. Your Rights. Your Voice.</div></div></header>
+
+.welcome{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at top left,#e0f2e9 0,#f3f7f5 48%,#e8f1ec 100%)}
+.welcome-card{width:min(620px,100%);background:#fff;border:1px solid #dce8e2;border-radius:26px;padding:clamp(24px,5vw,46px);text-align:center;box-shadow:0 18px 55px rgba(13,75,59,.10)}
+.namaste-art{width:112px;height:112px;border-radius:32px;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(145deg,#e5f5ec,#fff3dc);font-size:66px}
+.welcome-brand{font-size:clamp(30px,6vw,42px);font-weight:850;letter-spacing:.02em;color:#075744;margin:0}
+.welcome-sub{color:#60766b;margin:8px 0 22px}.welcome-card select{max-width:360px;margin:0 auto 14px}.welcome-prompt{background:#f1f8f4;border:1px solid #dcebe2;border-radius:14px;padding:15px;margin:14px auto;max-width:420px}.say-word{font-size:clamp(24px,5vw,32px);font-weight:800;color:#075744;margin:6px}.welcome-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.welcome-actions button{min-width:170px}.welcome-status{min-height:26px;margin-top:12px;color:#60766b;font-size:14px}.welcome-transcript{font-size:14px;color:#075744;min-height:22px;margin-top:8px}.welcome-foot{font-size:12px;color:#7b8982;margin-top:20px}
+[hidden]{display:none!important}
+@media(max-width:760px){.welcome-card{border-radius:20px}.namaste-art{width:94px;height:94px;font-size:56px}}
+</style></head><body>
+<section id="welcome" class="welcome" aria-label="HAQHISAAB welcome">
+ <div class="welcome-card">
+  <div class="namaste-art" aria-hidden="true">🙏</div>
+  <p class="welcome-brand">HAQHISAAB</p>
+  <p class="welcome-sub" id="welcomeTagline">Your Ration. Your Rights. Your Voice.</p>
+  <label for="welcomeLang" id="welcomeLanguageLabel">Choose your language</label>
+  <select id="welcomeLang"><option value="te-IN" selected>తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select>
+  <div class="welcome-prompt"><div class="muted" id="welcomeInstruction">To enter, say</div><div class="say-word" id="welcomePhrase">నమస్కారం</div><div class="muted" id="welcomeHint">Speak naturally in your selected language.</div></div>
+  <div class="welcome-actions"><button id="welcomeMic" type="button">🎙 <span id="welcomeStartText">Speak to enter</span></button><button id="welcomeRetry" class="alt" type="button" hidden>Try again</button></div>
+  <div id="welcomeStatus" class="welcome-status" aria-live="polite">Your microphone will only be used after you press the button.</div>
+  <div id="welcomeTranscript" class="welcome-transcript" aria-live="polite"></div>
+  <div class="welcome-foot" id="welcomeFoot">Voice greeting is an entry interaction, not identity verification.</div>
+ </div>
+</section>
+<div id="appShell" hidden><header><div class="wrap"><b>HAQHISAAB</b><div id="tagline">Your Ration. Your Rights. Your Voice.</div></div></header>
 <main class="wrap"><div class="warn"><b id="notice">Prototype notice: This app records what a beneficiary reports and prepares a summary. It is not connected to government PDS systems and does not submit complaints automatically.</b></div>
 <div class="grid"><section class="card"><h2 id="hTell">Tell us what happened</h2><p class="muted" id="intro">Tap the microphone and speak naturally. Saaras v4 displays live transcription in your selected language and automatically analyses your statement when you pause. You can also type.</p>
 <label id="lLanguage">Language</label><select id="lang"><option value="te-IN" selected>తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select>
@@ -16,7 +39,7 @@
 <label id="lIncidentDesc">Incident description</label><textarea id="desc2" placeholder="Copy or refine your description"></textarea>
 <label><input id="confirm" type="checkbox" style="width:auto"> <span id="confirmText">I reviewed and confirm these are my reported details.</span></label><button id="save">Save record</button><div id="saved" class="out">Saved record details appear here.</div></section>
 <section class="card"><h2 id="hRecords">My records</h2><button class="alt" id="refresh">Refresh</button><div id="records" class="muted">No records loaded.</div></section>
-<section class="card"><h2 id="hHow">How it works</h2><div id="howText"><p>Listen: Speak in a supported language.</p><p>Understand: Classify the issue and identify details to confirm.</p><p>Record: Save the beneficiary's reviewed account.</p><p>Prepare: Generate a grievance summary to verify and submit manually.</p><p class="muted">Never enter Aadhaar numbers, OTPs, bank details or unnecessary sensitive data.</p></div></section></div></main>
+<section class="card"><h2 id="hHow">How it works</h2><div id="howText"><p>Listen: Speak in a supported language.</p><p>Understand: Classify the issue and identify details to confirm.</p><p>Record: Save the beneficiary's reviewed account.</p><p>Prepare: Generate a grievance summary to verify and submit manually.</p><p class="muted">Never enter Aadhaar numbers, OTPs, bank details or unnecessary sensitive data.</p></div></section></div></main></div>
 <script>
 const $=x=>document.getElementById(x);
 const T={
@@ -187,5 +210,32 @@ $("save").onclick=async()=>{if(!$("confirm").checked)return alert((T[$("lang").v
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function refresh(){try{const r=await fetch("/api/incidents"),a=await r.json();$("records").innerHTML=a.length?a.map(x=>`<div class="record"><b>${esc(x.issue_type)}</b><div class="muted">${esc(x.created_at)} · ${esc(x.state||"State not given")}</div><button class="alt" onclick="openSummary('${x.id}')">Open grievance summary</button></div>`).join(""):(T[$("lang").value]||T["en-IN"]).records;}catch(e){$("records").textContent="Unable to load.";}}
 window.openSummary=async id=>{const r=await fetch("/api/grievance/"+id),d=await r.json(),w=window.open("","_blank");w.document.write("<pre style='white-space:pre-wrap;font:15px system-ui;padding:24px'>"+esc(d.text)+"</pre>");};
-applyLanguage();$("refresh").onclick=refresh;refresh();
+// Voice-greeting entry: uses the same Sarvam Saaras v4 live speech path as the app.
+let welcomeSocket=null,welcomeStream=null,welcomeContext=null,welcomeProcessor=null,welcomeSource=null,welcomeEntered=false;
+const welcomeCopy={
+ 'te-IN':{tag:'మీ రేషన్. మీ హక్కులు. మీ స్వరం.',label:'మీ భాషను ఎంచుకోండి',instruction:'ప్రవేశించడానికి ఇలా పలకండి',phrase:'నమస్కారం',hint:'మీరు ఎంచుకున్న భాషలో సహజంగా మాట్లాడండి.',start:'మాట్లాడి ప్రవేశించండి',ready:'మైక్రోఫోన్ బటన్ నొక్కి “నమస్కారం” అని చెప్పండి.',listening:'వింటోంది… నమస్కారం అని పలకండి.',success:'నమస్కారం! HAQHISAAB లోకి స్వాగతం.',retry:'మళ్లీ ప్రయత్నించండి',foot:'ఈ వాయిస్ పలకరింపు ప్రవేశ విధానం మాత్రమే; ఇది వ్యక్తిగత గుర్తింపు ధృవీకరణ కాదు.'},
+ 'hi-IN':{tag:'आपका राशन। आपके अधिकार। आपकी आवाज़।',label:'अपनी भाषा चुनें',instruction:'आगे बढ़ने के लिए बोलें',phrase:'नमस्ते',hint:'चुनी हुई भाषा में स्वाभाविक रूप से बोलें।',start:'बोलकर प्रवेश करें',ready:'माइक्रोफ़ोन दबाएँ और “नमस्ते” बोलें।',listening:'सुन रहा है… नमस्ते बोलें।',success:'नमस्ते! HAQHISAAB में आपका स्वागत है।',retry:'फिर कोशिश करें',foot:'यह वॉइस अभिवादन केवल प्रवेश अनुभव है, पहचान सत्यापन नहीं।'},
+ 'en-IN':{tag:'Your Ration. Your Rights. Your Voice.',label:'Choose your language',instruction:'To enter, say',phrase:'Hi',hint:'Speak naturally in your selected language.',start:'Speak to enter',ready:'Press the microphone and say “Hi”.',listening:'Listening… say Hi.',success:'Hi! Welcome to HAQHISAAB.',retry:'Try again',foot:'This voice greeting is an entry interaction, not identity verification.'}
+};
+function setWelcomeLanguage(){const code=$('welcomeLang').value,L=welcomeCopy[code]||welcomeCopy['en-IN'];document.documentElement.lang=code.slice(0,2);$('welcomeTagline').textContent=L.tag;$('welcomeLanguageLabel').textContent=L.label;$('welcomeInstruction').textContent=L.instruction;$('welcomePhrase').textContent=L.phrase;$('welcomeHint').textContent=L.hint;$('welcomeStartText').textContent=L.start;$('welcomeStatus').textContent=L.ready;$('welcomeFoot').textContent=L.foot;$('welcomeTranscript').textContent='';$('lang').value=code;applyLanguage();}
+function welcomeMatches(text,code){const raw=(text||'').toLocaleLowerCase();const compact=raw.replace(/[\s.,!?।॥'"`~()\-]/g,'');if(code==='te-IN')return /నమస్కార|namask(a|ā)r|namaskaram/i.test(raw)||compact.includes('నమస్కారం');if(code==='hi-IN')return /नमस्ते|नमस्कार|namaste|namaskar/i.test(raw);return /(^|\b)hi(\b|$)|hello/i.test(raw);}
+function stopWelcomeAudio(){try{welcomeProcessor?.disconnect();welcomeSource?.disconnect();}catch{}welcomeProcessor=null;welcomeSource=null;if(welcomeContext){welcomeContext.close().catch(()=>{});welcomeContext=null;}welcomeStream?.getTracks().forEach(t=>t.stop());welcomeStream=null;const ws=welcomeSocket;welcomeSocket=null;if(ws&&ws.readyState===WebSocket.OPEN){try{ws.send(JSON.stringify({event:'end'}));}catch{}setTimeout(()=>{try{ws.close();}catch{}},300);}}
+function enterMain(){if(welcomeEntered)return;welcomeEntered=true;stopWelcomeAudio();$('welcomeStatus').textContent=(welcomeCopy[$('welcomeLang').value]||welcomeCopy['en-IN']).success;$('welcome').hidden=true;$('appShell').hidden=false;refresh();}
+$('welcomeLang').addEventListener('change',()=>{stopWelcomeAudio();$('welcomeMic').disabled=false;setWelcomeLanguage();});
+$('welcomeMic').addEventListener('click',async()=>{
+ if(welcomeEntered)return;const code=$('welcomeLang').value,L=welcomeCopy[code]||welcomeCopy['en-IN'];
+ if(!navigator.mediaDevices?.getUserMedia||!window.WebSocket){$('welcomeStatus').textContent='Microphone is not supported in this browser. Please use a current browser over HTTPS.';return;}
+ $('welcomeMic').disabled=true;$('welcomeStatus').textContent=L.listening;$('welcomeTranscript').textContent='';
+ try{
+  welcomeStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const scheme=location.protocol==='https:'?'wss':'ws';welcomeSocket=new WebSocket(`${scheme}://${location.host}/ws/voice?language=${encodeURIComponent(code)}`);
+  welcomeSocket.onopen=async()=>{welcomeContext=new (window.AudioContext||window.webkitAudioContext)();await welcomeContext.resume();welcomeSource=welcomeContext.createMediaStreamSource(welcomeStream);welcomeProcessor=welcomeContext.createScriptProcessor(4096,1,1);welcomeProcessor.onaudioprocess=e=>{if(!welcomeSocket||welcomeSocket.readyState!==WebSocket.OPEN)return;const samples=resample(e.inputBuffer.getChannelData(0),welcomeContext.sampleRate),pcm=pcm16(samples),bytes=new Uint8Array(pcm.buffer);let binary='';for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);welcomeSocket.send(JSON.stringify({event:'audio_input',audio:btoa(binary)}));};welcomeSource.connect(welcomeProcessor);welcomeProcessor.connect(welcomeContext.destination);};
+  welcomeSocket.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch{return;}if(d.event==='error'){$('welcomeStatus').textContent='Voice service error: '+(d.message||'Please try again.');stopWelcomeAudio();$('welcomeMic').disabled=false;return;}if(d.event==='transcript.partial'||d.event==='transcript.final'){const t=d.transcript||d.text||'';if(t)$('welcomeTranscript').textContent=t;if(d.event==='transcript.final'&&welcomeMatches(t,code)){enterMain();}}};
+  welcomeSocket.onerror=()=>{$('welcomeStatus').textContent='Could not connect to Saaras v4. Check the API key and try again.';stopWelcomeAudio();$('welcomeMic').disabled=false;};
+  welcomeSocket.onclose=()=>{if(!welcomeEntered){stopWelcomeAudio();$('welcomeMic').disabled=false;}};
+ }catch(e){stopWelcomeAudio();$('welcomeMic').disabled=false;$('welcomeStatus').textContent='Microphone permission/error: '+e.message;}
+});
+$('welcomeRetry').addEventListener('click',()=>{stopWelcomeAudio();$('welcomeMic').disabled=false;setWelcomeLanguage();});
+setWelcomeLanguage();
+applyLanguage();$("refresh").onclick=refresh;
 </script></body></html>

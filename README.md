@@ -140,3 +140,6 @@ Use only fictional data during demonstrations.
 
 ### Round 2 submission candidate
 Includes the multilingual voice workflow, follow-up microphone, conversational API integration, incident saving, basic summaries and Docker setup. This README documents the implemented prototype and explicitly identifies the remaining production gaps.
+
+## Voice welcome screen
+Choose Telugu, Hindi or English, then speak “నమస్కారం”, “नमस्ते” or “Hi” to enter. The greeting is recognized through Sarvam Saaras v4. It is not identity verification.
